@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">{{ event[1] }}</h2>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <h4>Event Details</h4>
+                <hr>
+                <p><strong>Category:</strong> {{ event[2] }}</p>
+                <p><strong>Venue:</strong> {{ event[9] }}</p>
+                <p><strong>Start Date:</strong> {{ event[4] }}</p>
+                {% if event[5] %}
+                <p><strong>End Date:</strong> {{ event[5] }}</p>
+                {% endif %}
+                <p><strong>Price:</strong> 
+                    {% if event[6] == 0 %}Free entry{% else %}£{{ "%.2f"|format(event[6]) }}{% endif %}
+                </p>
+                <p><strong>Capacity:</strong> {{ event[10] }} seats</p>
+                <p><strong>Remaining spots:</strong> {{ remaining }}</p>
+                {% if event[7] %}
+                <p><strong>Conditions / Notes:</strong> {{ event[7] }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow sticky-top" style="top: 20px;">
+            <div class="card-body text-center">
+                <h4>Book This Event</h4>
+                <hr>
+                
+                {% if session.user_id %}
+                    {% if remaining > 0 %}
+                    <form action="{{ url_for('book', event_id=event[0]) }}" method="POST">
+                        <div class="mb-3">
+                            <label for="num_days" class="form-label">Number of days</label>
+                            <input type="number" class="form-control" id="num_days" name="num_days" min="1" value="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-3">Book Now</button>
+                    </form>
+                    <small class="text-muted mt-3 d-block">
+                        Student discount (10%) and early booking discount may apply
+                    </small>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        This event is currently fully booked.<br>
+                        You can join the waiting list from the events page.
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        Please <a href="{{ url_for('login') }}" class="alert-link">log in</a> to book this event.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

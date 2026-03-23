@@ -1,0 +1,84 @@
+CREATE DATABASE IF NOT EXISTS bce_events;
+USE bce_events;
+
+-- VENUES (exactly as in your assignment Table 1)
+CREATE TABLE venues (
+    venue_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    capacity INT NOT NULL,
+    suitable_types VARCHAR(255)
+);
+
+INSERT INTO venues (name, capacity, suitable_types) VALUES
+('Ashton Gate Stadium', 150, 'Musical,Sports,Exhibitions'),
+('Arnolfini', 100, 'Exhibitions,Workshops'),
+('The Bristol Hippodrome', 120, 'Theatre,Musical'),
+('Bristol Old Vic', 110, 'Theatre'),
+('Bristol Central Library', 50, 'Library Exhibitions'),
+('Royal West of England Academy', 100, 'Exhibitions'),
+('Creative Space A', 30, 'Workshops'),
+('Creative Space B', 50, 'Workshops,courses'),
+('UWE Exhibition Centre', 300, 'Wedding,Workshops,Conference,Exhibitions'),
+('Community Centre A', 60, 'private,religious');
+
+-- USERS
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('standard','admin') DEFAULT 'standard',
+    is_student BOOLEAN DEFAULT FALSE
+);
+
+INSERT INTO users (name, email, password, role, is_student) VALUES
+('Admin BCE', 'admin@bce.com', 'admin123', 'admin', FALSE),
+('Test User', 'user@bce.com', 'user123', 'standard', FALSE),
+('Student User', 'student@bce.com', 'student123', 'standard', TRUE);
+
+-- EVENTS
+CREATE TABLE events (
+    event_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category VARCHAR(50),
+    venue_id INT,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    total_price DECIMAL(10,2) NOT NULL,
+    conditions TEXT,
+    FOREIGN KEY (venue_id) REFERENCES venues(venue_id)
+);
+
+INSERT INTO events (name, category, venue_id, start_date, end_date, total_price, conditions) VALUES
+('Bristol Balloon Fiesta 2026', 'Musical', 1, '2026-06-01', '2026-06-07', 70.00, 'Multi-day - book any days'),
+('Summer Art Exhibition', 'Exhibitions', 2, '2026-04-15', NULL, 0.00, 'Free but booking required'),
+('Bristol City vs Rovers', 'Sports', 1, '2026-05-20', NULL, 50.00, 'No dress code'),
+('AI & Python Workshop', 'Workshops', 9, '2026-05-10', NULL, 25.00, 'Bring laptop'),
+('Eid Religious Gathering', 'Religious', 10, '2026-04-25', NULL, 0.00, 'Dress modestly'),
+('Shakespeare Night', 'Theatre', 4, '2026-05-05', NULL, 35.00, 'Formal dress recommended');
+
+-- BOOKINGS
+CREATE TABLE bookings (
+    booking_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    event_id INT,
+    booking_date DATE NOT NULL,
+    num_days INT DEFAULT 1,
+    price_paid DECIMAL(10,2),
+    discount_percent DECIMAL(5,2) DEFAULT 0,
+    status ENUM('confirmed','cancelled') DEFAULT 'confirmed',
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (event_id) REFERENCES events(event_id)
+);
+
+-- WAITING LIST (Advanced feature)
+CREATE TABLE waiting_list (
+    wait_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    event_id INT,
+    joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (event_id) REFERENCES events(event_id)
+);
+
+SELECT '✅ Database ready! All tables + sample data loaded.' AS status;
